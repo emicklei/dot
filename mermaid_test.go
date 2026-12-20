@@ -127,6 +127,15 @@ func TestMermaidFromBoxShape(t *testing.T) {
 		t.Errorf("got [%[1]v:%[1]T] want [%[2]v:%[2]T]", got, want)
 	}
 }
+
+func TestMermaidRhombusFromString(t *testing.T) {
+	di := NewGraph(Directed)
+	di.Node("r").Attr("shape", "rhombus")
+	if got, want := flatten(MermaidFlowchart(di, MermaidTopDown)), `flowchart TD;n1{"r"};`; got != want {
+		t.Errorf("got [%[1]v:%[1]T] want [%[2]v:%[2]T]", got, want)
+	}
+}
+
 func TestLookupShape(t *testing.T) {
 	tests := []struct {
 		name      string
@@ -139,6 +148,7 @@ func TestLookupShape(t *testing.T) {
 		{"asymmetric", "asymmetric", MermaidShapeAsymmetric, true},
 		{"circle", "circle", MermaidShapeCircle, true},
 		{"cylinder", "cylinder", MermaidShapeCylinder, true},
+		{"rhombus", "rhombus", MermaidShapeRhombus, true},
 		{"rhombux", "rhombux", MermaidShapeRhombus, true},
 		{"stadium", "stadium", MermaidShapeStadium, true},
 		{"subroutine", "subroutine", MermaidShapeSubroutine, true},

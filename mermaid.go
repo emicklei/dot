@@ -177,7 +177,7 @@ func lookupShape(shapeName string) (shape, bool) {
 		return MermaidShapeCircle, true
 	case "cylinder":
 		return MermaidShapeCylinder, true
-	case "rhombux":
+	case "rhombus", "rhombux":
 		return MermaidShapeRhombus, true
 	case "stadium":
 		return MermaidShapeStadium, true
