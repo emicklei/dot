@@ -485,21 +485,21 @@ func TestDeepCopy(t *testing.T) {
 
 	g.AddToSameRank("top-row", n1, n2, n3)
 
-	copy := g.DeepCopy()
+	clone := g.DeepCopy()
 
-	if copy.GetID() != g.GetID() {
-		t.Errorf("Expected graph ID %v, got %v", g.GetID(), copy.GetID())
+	if clone.GetID() != g.GetID() {
+		t.Errorf("Expected graph ID %v, got %v", g.GetID(), clone.GetID())
 	}
 
-	if copy.Value("color") != g.Value("color") {
-		t.Errorf("Expected graph color %v, got %v", g.Value("color"), copy.Value("color"))
+	if clone.Value("color") != g.Value("color") {
+		t.Errorf("Expected graph color %v, got %v", g.Value("color"), clone.Value("color"))
 	}
 
-	if len(copy.nodes) != len(g.nodes) {
-		t.Errorf("Expected %d nodes, got %d", len(g.nodes), len(copy.nodes))
+	if len(clone.nodes) != len(g.nodes) {
+		t.Errorf("Expected %d nodes, got %d", len(g.nodes), len(clone.nodes))
 	}
 	for id, originalNode := range g.nodes {
-		copiedNode, exists := copy.nodes[id]
+		copiedNode, exists := clone.nodes[id]
 		if !exists {
 			t.Errorf("Node %v missing in copied graph", id)
 		}
@@ -508,11 +508,11 @@ func TestDeepCopy(t *testing.T) {
 		}
 	}
 
-	if len(copy.edgesFrom) != len(g.edgesFrom) {
-		t.Errorf("Expected %d edges, got %d", len(g.edgesFrom), len(copy.edgesFrom))
+	if len(clone.edgesFrom) != len(g.edgesFrom) {
+		t.Errorf("Expected %d edges, got %d", len(g.edgesFrom), len(clone.edgesFrom))
 	}
 	for from, edges := range g.edgesFrom {
-		copiedEdges, exists := copy.edgesFrom[from]
+		copiedEdges, exists := clone.edgesFrom[from]
 		if !exists {
 			t.Errorf("Edges from %v missing in copied graph", from)
 		}
@@ -531,12 +531,12 @@ func TestDeepCopy(t *testing.T) {
 		keys = append(keys, id)
 	}
 	sort.Strings(keys)
-	if len(copy.subgraphs) != len(g.subgraphs) {
-		t.Errorf("Expected %d subgraphs, got %d", len(g.subgraphs), len(copy.subgraphs))
+	if len(clone.subgraphs) != len(g.subgraphs) {
+		t.Errorf("Expected %d subgraphs, got %d", len(g.subgraphs), len(clone.subgraphs))
 	}
 	for _, id := range keys {
 		originalSubgraph := g.subgraphs[id]
-		copiedSubgraph, exists := copy.subgraphs[id]
+		copiedSubgraph, exists := clone.subgraphs[id]
 		if !exists {
 			t.Errorf("Subgraph %v missing in copied graph", id)
 		}
@@ -550,12 +550,12 @@ func TestDeepCopy(t *testing.T) {
 		rankKeys = append(rankKeys, rank)
 	}
 	sort.Strings(rankKeys)
-	if len(copy.sameRank) != len(g.sameRank) {
+	if len(clone.sameRank) != len(g.sameRank) {
 		t.Errorf("Expected sameRank groups to be copied")
 	}
 	for _, rank := range rankKeys {
 		originalNodes := g.sameRank[rank]
-		copiedNodes, exists := copy.sameRank[rank]
+		copiedNodes, exists := clone.sameRank[rank]
 		if !exists {
 			t.Errorf("Same-rank group %v missing in copied graph", rank)
 		}
