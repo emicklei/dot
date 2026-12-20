@@ -171,3 +171,17 @@ func TestMermaidAnimatedLinkStyleEdge(t *testing.T) {
 		t.Errorf("got [%[1]v:%[1]T] want [%[2]v:%[2]T]", got, want)
 	}
 }
+
+// Like a non-string label, a non-string animate value should not panic.
+func TestMermaidNonStringAnimate(t *testing.T) {
+	defer func() {
+		if r := recover(); r != nil {
+			t.Errorf("panic: %v", r)
+		}
+	}()
+	di := NewGraph(Directed)
+	di.Edge(di.Node("a"), di.Node("b")).Attr("animate", true)
+	if got, want := flatten(MermaidFlowchart(di, MermaidTopDown)), `flowchart TD;n1("a");n2("b");n1 e0@--> n2;e0@{animate: true}`; got != want {
+		t.Errorf("got [%[1]v:%[1]T] want [%[2]v:%[2]T]", got, want)
+	}
+}
