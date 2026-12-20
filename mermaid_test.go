@@ -185,3 +185,17 @@ func TestMermaidNonStringAnimate(t *testing.T) {
 		t.Errorf("got [%[1]v:%[1]T] want [%[2]v:%[2]T]", got, want)
 	}
 }
+
+// Like a non-string label, a non-string node style should not panic.
+func TestMermaidNonStringNodeStyle(t *testing.T) {
+	defer func() {
+		if r := recover(); r != nil {
+			t.Errorf("panic: %v", r)
+		}
+	}()
+	di := NewGraph(Directed)
+	di.Node("a").Attr("style", 42)
+	if got, want := flatten(MermaidFlowchart(di, MermaidTopDown)), `flowchart TD;n1("a");style n1 42`; got != want {
+		t.Errorf("got [%[1]v:%[1]T] want [%[2]v:%[2]T]", got, want)
+	}
+}

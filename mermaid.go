@@ -107,7 +107,7 @@ func diagramGraph(g *Graph, sb *strings.Builder) {
 		}
 		fmt.Fprintf(sb, "\tn%d%s%s%s;\n", each.seq, nodeShape.open, escape(txt), nodeShape.close)
 		if style := each.GetAttr("style"); style != nil {
-			fmt.Fprintf(sb, "\tstyle n%d %s\n", each.seq, style.(string))
+			fmt.Fprintf(sb, "\tstyle n%d %v\n", each.seq, style)
 		}
 	}
 	// all edges
