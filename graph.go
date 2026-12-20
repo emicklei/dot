@@ -477,22 +477,6 @@ func (g *Graph) DeepCopy() *Graph {
 		}
 	}
 
-	clone.edgesFrom = make(map[string][]Edge, len(g.edgesFrom))
-	for from, edges := range g.edgesFrom {
-		newEdges := make([]Edge, len(edges))
-		for i, edge := range edges {
-			newEdges[i] = Edge{
-				AttributesMap: AttributesMap{attributes: edge.GetAttributes()},
-				graph:         clone,
-				from:          clone.nodes[edge.from.id],
-				to:            clone.nodes[edge.to.id],
-				fromPort:      edge.fromPort,
-				toPort:        edge.toPort,
-			}
-		}
-		clone.edgesFrom[from] = newEdges
-	}
-
 	clone.subgraphs = make(map[string]*Graph, len(g.subgraphs))
 	keys := make([]string, 0, len(g.subgraphs))
 	for id := range g.subgraphs {
@@ -505,6 +489,26 @@ func (g *Graph) DeepCopy() *Graph {
 		clone.subgraphs[id] = newSubgraph
 	}
 
+	// the nodes of edges and ranks can be in subgraphs
+	nodesBySeq := map[int]Node{}
+	clone.collectNodesBySeq(nodesBySeq)
+
+	clone.edgesFrom = make(map[string][]Edge, len(g.edgesFrom))
+	for from, edges := range g.edgesFrom {
+		newEdges := make([]Edge, len(edges))
+		for i, edge := range edges {
+			newEdges[i] = Edge{
+				AttributesMap: AttributesMap{attributes: edge.GetAttributes()},
+				graph:         clone,
+				from:          nodesBySeq[edge.from.seq],
+				to:            nodesBySeq[edge.to.seq],
+				fromPort:      edge.fromPort,
+				toPort:        edge.toPort,
+			}
+		}
+		clone.edgesFrom[from] = newEdges
+	}
+
 	clone.sameRank = make(map[string][]Node, len(g.sameRank))
 	rankKeys := make([]string, 0, len(g.sameRank))
 	for rank := range g.sameRank {
@@ -514,7 +518,7 @@ func (g *Graph) DeepCopy() *Graph {
 	for _, rank := range rankKeys {
 		newNodes := make([]Node, len(g.sameRank[rank]))
 		for i, node := range g.sameRank[rank] {
-			newNodes[i] = clone.nodes[node.id]
+			newNodes[i] = nodesBySeq[node.seq]
 		}
 		clone.sameRank[rank] = newNodes
 	}
@@ -523,4 +527,14 @@ func (g *Graph) DeepCopy() *Graph {
 	clone.edgeInitializer = g.edgeInitializer
 
 	return clone
+}
+
+// collectNodesBySeq adds the nodes of g and of all its subgraphs to m, by their sequence number.
+func (g *Graph) collectNodesBySeq(m map[int]Node) {
+	for _, n := range g.nodes {
+		m[n.seq] = n
+	}
+	for _, s := range g.subgraphs {
+		s.collectNodesBySeq(m)
+	}
 }
