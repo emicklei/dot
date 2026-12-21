@@ -591,3 +591,18 @@ func TestWalkEdgesStopsAcrossSubgraphs(t *testing.T) {
 		})
 	}
 }
+
+// Edges are stored in the closest graph that contains both of their nodes,
+// so a node of an edge or of a rank can be in a subgraph.
+func TestDeepCopySubgraphNodes(t *testing.T) {
+	g := NewGraph(Directed)
+	one := g.Subgraph("one")
+	two := g.Subgraph("two")
+	nested := one.Subgraph("nested")
+	g.Edge(one.Node("a"), two.Node("b"))
+	g.Edge(g.Node("root"), nested.Node("c"))
+	g.AddToSameRank("rank", g.Node("root"), two.Node("b"))
+	if got, want := flatten(g.DeepCopy().String()), flatten(g.String()); got != want {
+		t.Errorf("got [%[1]v:%[1]T] want [%[2]v:%[2]T]", got, want)
+	}
+}
