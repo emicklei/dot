@@ -45,16 +45,23 @@ func NewGraph(options ...GraphOption) *Graph {
 // WalkEdges iterates over all edges in the graph and all its subgraphs recursively
 // and calls the callback function for each edge. Abort if the callback returns false.
 func (g *Graph) WalkEdges(callback func(edge Edge) bool) {
+	g.walkEdges(callback)
+}
+
+func (g *Graph) walkEdges(callback func(edge Edge) bool) bool {
 	for _, edges := range g.edgesFrom {
 		for _, edge := range edges {
 			if !callback(edge) {
-				return
+				return false
 			}
 		}
 	}
 	for _, subgraph := range g.subgraphs {
-		subgraph.WalkEdges(callback)
+		if !subgraph.walkEdges(callback) {
+			return false
+		}
 	}
+	return true
 }
 
 // GetID returns the identifier of the graph.

@@ -564,3 +564,30 @@ func TestDeepCopy(t *testing.T) {
 		}
 	}
 }
+
+func TestWalkEdgesStopsAcrossSubgraphs(t *testing.T) {
+	g := NewGraph(Directed)
+	for _, id := range []string{"left", "right"} {
+		sub := g.Subgraph(id).Subgraph("nested")
+		sub.Edge(sub.Node("a"), sub.Node("b"))
+	}
+	for _, tc := range []struct {
+		name string
+		keep bool
+		want int
+	}{
+		{"stop", false, 1},
+		{"continue", true, 2},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			n := 0
+			g.WalkEdges(func(Edge) bool {
+				n++
+				return tc.keep
+			})
+			if n != tc.want {
+				t.Errorf("visited %d edges, want %d", n, tc.want)
+			}
+		})
+	}
+}
