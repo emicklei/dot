@@ -107,7 +107,7 @@ func diagramGraph(g *Graph, sb *strings.Builder) {
 		}
 		fmt.Fprintf(sb, "\tn%d%s%s%s;\n", each.seq, nodeShape.open, escape(txt), nodeShape.close)
 		if style := each.GetAttr("style"); style != nil {
-			fmt.Fprintf(sb, "\tstyle n%d %s\n", each.seq, style.(string))
+			fmt.Fprintf(sb, "\tstyle n%d %v\n", each.seq, style)
 		}
 	}
 	// all edges
@@ -147,11 +147,11 @@ func diagramGraph(g *Graph, sb *strings.Builder) {
 			fmt.Fprintf(sb, "\tn%d %s%s%s n%d;\n", each.from.seq, id, link, escapedLabel, each.to.seq)
 			// check for linkStyle
 			if style := each.GetAttr("linkStyle"); style != nil {
-				fmt.Fprintf(sb, "\tlinkStyle %d %s\n", edgeCount, style.(string))
+				fmt.Fprintf(sb, "\tlinkStyle %d %v\n", edgeCount, style)
 			}
 			// check for animate
 			if animate := each.GetAttr("animate"); animate != nil {
-				fmt.Fprintf(sb, "\te%d@{animate: %s}\n", edgeCount, animate.(string))
+				fmt.Fprintf(sb, "\te%d@{animate: %v}\n", edgeCount, animate)
 			}
 			edgeCount++
 		}
