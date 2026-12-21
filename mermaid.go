@@ -66,17 +66,20 @@ func diagram(g *Graph, diagramType string, orientation int) string {
 		sb.WriteString("TD")
 	}
 	writeEnd(sb)
-	diagramGraph(g, sb)
+	// Mermaid numbers the edges of the whole diagram, subgraphs included
+	edgeCount := diagramGraph(g, sb, 0)
 	for _, id := range g.sortedSubgraphsKeys() {
 		each := g.subgraphs[id]
 		fmt.Fprintf(sb, "subgraph %s [%s];\n", id, each.attributes["label"])
-		diagramGraph(each, sb)
+		edgeCount = diagramGraph(each, sb, edgeCount)
 		fmt.Fprintln(sb, "end;")
 	}
 	return sb.String()
 }
 
-func diagramGraph(g *Graph, sb *strings.Builder) {
+// diagramGraph writes the nodes and edges of g, numbering its edges from edgeCount,
+// and returns the number of the next edge.
+func diagramGraph(g *Graph, sb *strings.Builder, edgeCount int) int {
 	// graph nodes
 	for _, key := range g.sortedNodesKeys() {
 		nodeShape := MermaidShapeRound
@@ -116,7 +119,6 @@ func diagramGraph(g *Graph, sb *strings.Builder) {
 	if g.graphType == "graph" {
 		denoteEdge = "---"
 	}
-	edgeCount := 0
 	for _, each := range g.sortedEdgesFromKeys() {
 		all := g.edgesFrom[each]
 		for _, each := range all {
@@ -156,6 +158,7 @@ func diagramGraph(g *Graph, sb *strings.Builder) {
 			edgeCount++
 		}
 	}
+	return edgeCount
 }
 
 func edgeNeedsID(e Edge) bool {

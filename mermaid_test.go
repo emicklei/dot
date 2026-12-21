@@ -118,6 +118,30 @@ func TestMermaidSubgraph(t *testing.T) {
 	}
 }
 
+// Mermaid numbers links across the whole diagram, so the edge in the subgraph is link 1.
+func TestMermaidSubgraphLinkStyle(t *testing.T) {
+	di := NewGraph(Directed)
+	di.Edge(di.Node("a"), di.Node("b")).Attr("linkStyle", "stroke:red")
+	sub := di.Subgraph("one")
+	sub.Edge(sub.Node("c"), sub.Node("d")).Attr("linkStyle", "stroke:blue")
+	mf := MermaidFlowchart(di, MermaidTopDown)
+	if got, want := flatten(mf), `flowchart TD;n1("a");n2("b");n1 --> n2;linkStyle 0 stroke:redsubgraph one [one];n4("c");n5("d");n4 --> n5;linkStyle 1 stroke:blueend;`; got != want {
+		t.Errorf("got [%[1]v:%[1]T] want [%[2]v:%[2]T]", got, want)
+	}
+}
+
+// Edge ids must be unique in the whole diagram, also when edges are in subgraphs.
+func TestMermaidSubgraphAnimate(t *testing.T) {
+	di := NewGraph(Directed)
+	di.Edge(di.Node("a"), di.Node("b")).Attr("animate", "true")
+	sub := di.Subgraph("one")
+	sub.Edge(sub.Node("c"), sub.Node("d")).Attr("animate", "true")
+	mf := MermaidFlowchart(di, MermaidTopDown)
+	if got, want := flatten(mf), `flowchart TD;n1("a");n2("b");n1 e0@--> n2;e0@{animate: true}subgraph one [one];n4("c");n5("d");n4 e1@--> n5;e1@{animate: true}end;`; got != want {
+		t.Errorf("got [%[1]v:%[1]T] want [%[2]v:%[2]T]", got, want)
+	}
+}
+
 func TestMermaidFromBoxShape(t *testing.T) {
 	graph := NewGraph(Directed)
 	graph.Node("A").Box()
