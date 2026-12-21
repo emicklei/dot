@@ -1,5 +1,15 @@
 # Change history of the dot package
 
+## v1.11.1 - 2026-12-21
+
+- Keep edges and ranks to subgraph nodes in DeepCopy (#50), Leonardo Arias Fonseca <leo@flashbots.net>
+- Stop WalkEdges across sibling subgraphs (#45), Immortal White <waldpeter123321@gmail.com>
+- Do not hide the built-in copy in DeepCopy (#51), Leonardo Arias Fonseca <leo@flashbots.net>
+- Number Mermaid edges across subgraphs (#47), Leonardo Arias Fonseca <leo@flashbots.net>
+- Accept non-string style, linkStyle and animate values in Mermaid (#49), Leonardo Arias Fonseca <leo@flashbots.net>
+- Map the Mermaid shape "rhombus" from a string (#48), Leonardo Arias Fonseca <leo@flashbots.net>
+- Fix two typos in the README's Mermaid attributes table (#46), Leonardo Arias Fonseca <leo@flashbots.net>
+
 ## v1.11.0 - 2026-02-07
 
 - add Graph.HasNodeWithID(id string) bool

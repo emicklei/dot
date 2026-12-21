@@ -145,4 +145,4 @@ See also package `dot/dotx` for types that can help in constructing complex grap
 	go test -coverprofile=coverage.out ./...
 	go tool cover -html=coverage.out
 
-(c) 2015-2023, http://ernestmicklei.com. MIT License.
+&copy; 2015-2026, http://ernestmicklei.com. MIT License.
