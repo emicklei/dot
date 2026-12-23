@@ -1,5 +1,9 @@
 # Change history of the dot package
 
+## v1.11.2 - 2026-12-23
+
+- Use undirected edges in subgraphs of undirected graphs (#52), Jet <87205129+Jetttyy777@users.noreply.github.com>
+
 ## v1.11.1 - 2026-12-21
 
 - Keep edges and ranks to subgraph nodes in DeepCopy (#50), Leonardo Arias Fonseca <leo@flashbots.net>
