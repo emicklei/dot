@@ -188,6 +188,18 @@ func TestSubgraphClusterOption(t *testing.T) {
 	}
 }
 
+// Graphviz does not accept -> in an undirected graph, also not in its subgraphs.
+func TestUndirectedSubgraph(t *testing.T) {
+	un := NewGraph(Undirected)
+	sub := un.Subgraph("one", ClusterOption{})
+	sub.Node("a").Edge(sub.Node("b"))
+	nested := sub.Subgraph("two")
+	nested.Node("c").Edge(nested.Node("d"))
+	if got, want := flatten(un.String()), `graph  {subgraph cluster_s1 {subgraph s4 {label="two";n5[label="c"];n6[label="d"];n5--n6;}label="one";n2[label="a"];n3[label="b"];n2--n3;}}`; got != want {
+		t.Errorf("got [%v] want [%v]", got, want)
+	}
+}
+
 func TestEdgeLabel(t *testing.T) {
 	di := NewGraph(Directed)
 	n1 := di.Node("e1")

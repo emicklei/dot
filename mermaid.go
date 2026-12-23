@@ -116,7 +116,8 @@ func diagramGraph(g *Graph, sb *strings.Builder, edgeCount int) int {
 	// all edges
 	// graph edges
 	denoteEdge := "-->"
-	if g.graphType == "graph" {
+	// a subgraph has its own graphType, only the root knows if edges are directed
+	if g.Root().graphType == Undirected.Name {
 		denoteEdge = "---"
 	}
 	for _, each := range g.sortedEdgesFromKeys() {
