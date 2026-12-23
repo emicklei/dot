@@ -118,6 +118,16 @@ func TestMermaidSubgraph(t *testing.T) {
 	}
 }
 
+func TestUndirectedMermaidSubgraph(t *testing.T) {
+	un := NewGraph(Undirected)
+	sub := un.Subgraph("one")
+	sub.Node("a").Edge(sub.Node("b"))
+	mf := MermaidFlowchart(un, MermaidLeftToRight)
+	if got, want := flatten(mf), `flowchart LR;subgraph one [one];n2("a");n3("b");n2 --- n3;end;`; got != want {
+		t.Errorf("got [%[1]v:%[1]T] want [%[2]v:%[2]T]", got, want)
+	}
+}
+
 // Mermaid numbers links across the whole diagram, so the edge in the subgraph is link 1.
 func TestMermaidSubgraphLinkStyle(t *testing.T) {
 	di := NewGraph(Directed)
