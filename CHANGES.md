@@ -1,5 +1,9 @@
 # Change history of the dot package
 
+## v1.11.3 - 2026-12-27
+
+- Write nested subgraphs in Mermaid diagrams (#53), Jet <87205129+Jetttyy777@users.noreply.github.com>
+
 ## v1.11.2 - 2026-12-23
 
 - Use undirected edges in subgraphs of undirected graphs (#52), Jet <87205129+Jetttyy777@users.noreply.github.com>
