@@ -68,13 +68,26 @@ func diagram(g *Graph, diagramType string, orientation int) string {
 	writeEnd(sb)
 	// Mermaid numbers the edges of the whole diagram, subgraphs included
 	edgeCount := diagramGraph(g, sb, 0)
-	for _, id := range g.sortedSubgraphsKeys() {
-		each := g.subgraphs[id]
+	diagramSubgraphs(g, sb, edgeCount, false)
+	return sb.String()
+}
+
+// diagramSubgraphs writes the subgraphs of g and everything nested in them,
+// numbering the edges from edgeCount, and returns the number of the next edge.
+func diagramSubgraphs(g *Graph, sb *strings.Builder, edgeCount int, nested bool) int {
+	for _, key := range g.sortedSubgraphsKeys() {
+		each := g.subgraphs[key]
+		id := key
+		if nested {
+			// the key is only unique within its parent, Mermaid needs unique ids in the whole diagram
+			id = each.id
+		}
 		fmt.Fprintf(sb, "subgraph %s [%s];\n", id, each.attributes["label"])
 		edgeCount = diagramGraph(each, sb, edgeCount)
+		edgeCount = diagramSubgraphs(each, sb, edgeCount, true)
 		fmt.Fprintln(sb, "end;")
 	}
-	return sb.String()
+	return edgeCount
 }
 
 // diagramGraph writes the nodes and edges of g, numbering its edges from edgeCount,

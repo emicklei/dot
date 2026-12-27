@@ -152,6 +152,25 @@ func TestMermaidSubgraphAnimate(t *testing.T) {
 	}
 }
 
+// Nested subgraphs are written too, with their graph id because "in" is used twice here.
+func TestMermaidNestedSubgraphs(t *testing.T) {
+	di := NewGraph(Directed)
+	one := di.Subgraph("one")
+	in := one.Subgraph("in")
+	deep := in.Subgraph("deep")
+	otherIn := di.Subgraph("two").Subgraph("in")
+	a, b := one.Node("a"), in.Node("b")
+	c, d := deep.Node("c"), deep.Node("d")
+	e := otherIn.Node("e")
+	c.Edge(d).Attr("linkStyle", "stroke:red")
+	a.Edge(c)
+	b.Edge(e)
+	mf := MermaidFlowchart(di, MermaidTopDown)
+	if got, want := flatten(mf), `flowchart TD;n6 --> n8;n7 --> n10;subgraph one [one];n6("a");subgraph s2 [in];n7("b");subgraph s3 [deep];n8("c");n9("d");n8 --> n9;linkStyle 2 stroke:redend;end;end;subgraph two [two];subgraph s5 [in];n10("e");end;end;`; got != want {
+		t.Errorf("got [%[1]v:%[1]T] want [%[2]v:%[2]T]", got, want)
+	}
+}
+
 func TestMermaidFromBoxShape(t *testing.T) {
 	graph := NewGraph(Directed)
 	graph.Node("A").Box()
