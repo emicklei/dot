@@ -78,6 +78,92 @@ func TestDeleteNode(t *testing.T) {
 	}
 }
 
+func TestDeleteNodeWithParallelEdges(t *testing.T) {
+	di := NewGraph(Directed)
+	a, b, c := di.Node("A"), di.Node("B"), di.Node("C")
+	di.Edge(a, b, "one")
+	di.Edge(a, b, "two")
+	di.Edge(a, c)
+	if !di.DeleteNode("B") {
+		t.Error("expected node B to be deleted")
+	}
+	if got, want := flatten(di.String()), `digraph  {n1[label="A"];n3[label="C"];n1->n3;}`; got != want {
+		t.Errorf("got [%v] want [%v]", got, want)
+	}
+}
+
+func TestDeleteNodeWithReferencesInOtherGraphs(t *testing.T) {
+	build := func() (root, sub *Graph) {
+		root = NewGraph(Directed)
+		a, b := root.Node("A"), root.Node("B")
+		sub = root.Subgraph("sub")
+		c, d := sub.Node("C"), sub.Node("D")
+		root.Edge(a, b)
+		root.Edge(a, c)
+		root.Edge(c, b)
+		sub.Edge(c, d)
+		root.AddToSameRank("one", a, c)
+		root.AddToSameRank("two", c)
+		return
+	}
+	for _, tt := range []struct {
+		name, id, want string
+	}{
+		{"edges in root, node in subgraph", "C",
+			`digraph  {subgraph s3 {label="sub";n5[label="D"];}n1[label="A"];n2[label="B"];n1->n2;{rank=same; n1;};}`},
+		{"node in parent", "B",
+			`digraph  {subgraph s3 {label="sub";n4[label="C"];n5[label="D"];n4->n5;}n1[label="A"];n1->n4;`},
+	} {
+		t.Run(tt.name, func(t *testing.T) {
+			root, sub := build()
+			if !sub.DeleteNode(tt.id) {
+				t.Errorf("expected node %s to be deleted", tt.id)
+			}
+			if root.HasNodeWithID(tt.id) || sub.HasNodeWithID(tt.id) {
+				t.Errorf("node %s still exists", tt.id)
+			}
+			// the order of ranks is not fixed
+			if got := flatten(root.String()); !strings.HasPrefix(got, tt.want) {
+				t.Errorf("got [%v] want [%v]", got, tt.want)
+			}
+		})
+	}
+}
+
+func TestDeleteNodeKeepsNodeWithSameID(t *testing.T) {
+	root := NewGraph(Directed)
+	one, two := root.Subgraph("one"), root.Subgraph("two")
+	x := root.Node("X")
+	root.Edge(one.Node("A"), x)
+	root.Edge(two.Node("A"), x)
+	if !one.DeleteNode("A") {
+		t.Error("expected node A of the first subgraph to be deleted")
+	}
+	want := `digraph  {subgraph s1 {label="one";}subgraph s2 {label="two";n5[label="A"];}n3[label="X"];n5->n3;}`
+	if got := flatten(root.String()); got != want {
+		t.Errorf("got [%v] want [%v]", got, want)
+	}
+}
+
+func TestDeleteNodeInCopyOfSubgraph(t *testing.T) {
+	root := NewGraph(Directed)
+	sub := root.Subgraph("sub")
+	a, b := sub.Node("A"), sub.Node("B")
+	sub.Edge(a, b)
+	root.Edge(root.Node("C"), b)
+	before := root.String()
+	clone := sub.DeepCopy()
+	if !clone.DeleteNode("B") {
+		t.Error("expected node B to be deleted")
+	}
+	if got, want := flatten(clone.String()), `subgraph s1 {label="sub";n2[label="A"];}`; got != want {
+		t.Errorf("got [%v] want [%v]", got, want)
+	}
+	if got := root.String(); got != before {
+		t.Errorf("original has changed, got [%v] want [%v]", got, before)
+	}
+}
+
 func TestDeleteNodeWhenNodeDoesNotExist(t *testing.T) {
 	di := NewGraph(Directed)
 	n1 := di.Node("A")
