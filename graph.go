@@ -336,7 +336,8 @@ func (g *Graph) IndentedWrite(w *IndentWriter) {
 				w.NewLine()
 			}
 		}
-		for _, nodes := range g.sameRank {
+		for _, group := range g.sortedSameRankKeys() {
+			nodes := g.sameRank[group]
 			str := ""
 			for _, n := range nodes {
 				str += fmt.Sprintf("n%d;", n.seq)

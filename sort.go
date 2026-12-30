@@ -23,3 +23,11 @@ func (g *Graph) sortedSubgraphsKeys() (keys []string) {
 	sort.StringSlice(keys).Sort()
 	return
 }
+
+func (g *Graph) sortedSameRankKeys() (keys []string) {
+	for each := range g.sameRank {
+		keys = append(keys, each)
+	}
+	sort.StringSlice(keys).Sort()
+	return
+}

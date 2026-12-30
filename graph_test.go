@@ -223,6 +223,25 @@ func TestSameRank(t *testing.T) {
 	}
 }
 
+func TestSameRankGroupsRenderedInSortedOrder(t *testing.T) {
+	di := NewGraph(Directed)
+	a := di.Node("a")
+	b := di.Node("b")
+	c := di.Node("c")
+	d := di.Node("d")
+	e := di.Node("e")
+	f := di.Node("f")
+	di.AddToSameRank("c-row", e, f)
+	di.AddToSameRank("a-row", a, b)
+	di.AddToSameRank("b-row", c, d)
+	want := `digraph  {n1[label="a"];n2[label="b"];n3[label="c"];n4[label="d"];n5[label="e"];n6[label="f"];{rank=same; n1;n2;};{rank=same; n3;n4;};{rank=same; n5;n6;};}`
+	for i := 0; i < 20; i++ {
+		if got := flatten(di.String()); got != want {
+			t.Fatalf("run %d: got [%v] want [%v]", i, got, want)
+		}
+	}
+}
+
 // dot -Tpng cluster.dot > cluster.png && open cluster.png
 func TestCluster(t *testing.T) {
 	di := NewGraph(Directed)
